@@ -1,0 +1,71 @@
+﻿<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:viewModels="clr-namespace:MAUI_Shopping_List.ViewModels"
+             xmlns:converters="clr-namespace:MAUI_Shopping_List.Converters"
+             x:Class="MAUI_Shopping_List.Views.RecipePage">
+
+    <ContentPage.Resources>
+        <ResourceDictionary>
+            <converters:EnumToDescriptionConverter x:Key="EnumToDescriptionConverter" />
+        </ResourceDictionary>
+    </ContentPage.Resources>
+
+    <ContentPage.BindingContext>
+        <viewModels:RecipeViewModel />
+    </ContentPage.BindingContext>
+
+    <ScrollView>
+        <VerticalStackLayout Padding="20" Spacing="15">
+
+            <Button Text="Dodaj nowy przepis"
+                    Clicked="OnAddRecipeClicked"
+                    BackgroundColor="LightGreen"
+                    FontAttributes="Bold"
+                    FontSize="18" />
+
+            <Entry Placeholder="Szukaj przepisu..."
+                   Text="{Binding FilterText}" />
+
+            <CollectionView ItemsSource="{Binding FilteredRecipes}">
+                <CollectionView.ItemTemplate>
+                    <DataTemplate>
+                        <Frame BorderColor="LightGray" Padding="10" Margin="5">
+                            <VerticalStackLayout Spacing="5">
+                                <Label Text="{Binding Name}" FontAttributes="Bold" FontSize="18"/>
+                                <Label Text="{Binding Description}" FontSize="14" LineBreakMode="WordWrap"/>
+
+                                <CollectionView ItemsSource="{Binding IngrediencesList}" Margin="0,5,0,0">
+                                    <CollectionView.ItemTemplate>
+                                        <DataTemplate>
+                                            <HorizontalStackLayout Spacing="10">
+                                                <Label Text="{Binding Name}" />
+                                                <Label Text="{Binding Quantity}" />
+                                                <Label Text="{Binding UnitOfMeasurements, Converter={StaticResource EnumToDescriptionConverter}}" />
+                                            </HorizontalStackLayout>
+                                        </DataTemplate>
+                                    </CollectionView.ItemTemplate>
+                                </CollectionView>
+                                <HorizontalStackLayout Spacing="10" Margin="0,5,0,0">
+                                    <Button Text="Szczegóły"
+                                            Clicked="OnRecipeDetailClicked"
+                                            CommandParameter="{Binding .}" />
+
+                                    <Button Text="Importuj składniki"
+                                            Command="{Binding Source={RelativeSource AncestorType={x:Type viewModels:RecipeViewModel}}, Path=ImportIngredientsCommand}"
+                                            CommandParameter="{Binding .}" />
+
+                                    <Button Text="Usuń"
+                                            TextColor="Red"
+                                            Command="{Binding Source={RelativeSource AncestorType={x:Type viewModels:RecipeViewModel}}, Path=DeleteRecipeCommand}"
+                                            CommandParameter="{Binding .}" />
+                                </HorizontalStackLayout>
+                            </VerticalStackLayout>
+                        </Frame>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>
+

@@ -1,0 +1,92 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:MAUI_Shopping_List.ViewModels"
+             xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+             xmlns:converters="clr-namespace:MAUI_Shopping_List.Converters"
+             x:Class="MAUI_Shopping_List.Views.CategoryPage"
+             x:Name="CategoryPageView">
+
+    <ContentPage.Resources>
+        <ResourceDictionary>
+            <converters:EnumToDescriptionConverter x:Key="EnumToDescriptionConverter" />
+        </ResourceDictionary>
+    </ContentPage.Resources>
+
+    <ContentPage.BindingContext>
+        <vm:CategoryViewModel />
+    </ContentPage.BindingContext>
+
+    <ScrollView>
+        <VerticalStackLayout Padding="12" Spacing="12">
+
+           
+            <Grid ColumnDefinitions="3*,1*" ColumnSpacing="8">
+                <Entry Grid.Column="0"
+                       Placeholder="Nazwa kategorii"
+                       Text="{Binding NewCategoryName}" />
+                <Button Grid.Column="1"
+                        Text="Dodaj kategorię"
+                        Command="{Binding AddCategoryCommand}" />
+            </Grid>
+
+            
+            <CollectionView ItemsSource="{Binding Categories}">
+                <CollectionView.ItemTemplate>
+                    <DataTemplate>
+                        <toolkit:Expander IsExpanded="True">
+                            <toolkit:Expander.Header>
+                                <HorizontalStackLayout Padding="8" Spacing="8">
+                                    <Label Text="{Binding NameCategory}" FontAttributes="Bold" />
+                                    <Button Text="Usuń kategorię"
+                Command="{Binding BindingContext.RemoveCategoryCommand, Source={x:Reference CategoryPageView}}"
+                CommandParameter="{Binding .}" />
+                                </HorizontalStackLayout>
+                            </toolkit:Expander.Header>
+
+                            <toolkit:Expander.Content>
+                                <VerticalStackLayout Spacing="12" Padding="8">
+
+
+                                    <CollectionView ItemsSource="{Binding ItemLists}">
+                                        <CollectionView.ItemTemplate>
+                                            <DataTemplate>
+                                                <Frame Padding="4" Margin="2" CornerRadius="6">
+                                                    <HorizontalStackLayout Spacing="8">
+                                                        <Label Text="{Binding NameProduct}" FontAttributes="Bold"/>
+                                                        <Label Text="{Binding UnitOfMeasurements, Converter={StaticResource EnumToDescriptionConverter}}" />
+                                                        <Button Text="Usuń"
+                                                         Command="{Binding Source={RelativeSource AncestorType={x:Type vm:CategoryItemViewModel}}, Path=RemoveProductCommand}"
+                                                         CommandParameter="{Binding .}" />
+                                                    </HorizontalStackLayout>
+                                                </Frame>
+                                            </DataTemplate>
+                                        </CollectionView.ItemTemplate>
+                                    </CollectionView>
+                                    
+                                    <Grid ColumnDefinitions="3*,2*,1*" ColumnSpacing="8">
+                                        <Entry Grid.Column="0"
+                                               Placeholder="Nazwa produktu"
+                                               Text="{Binding NewProductName}" />
+
+                                        <Picker Grid.Column="1"
+                                                Title="Jednostka"
+                                                ItemsSource="{Binding Units}"
+                                                SelectedItem="{Binding SelectedUnit}"
+                                                ItemDisplayBinding="{Binding DisplayName}" />
+
+                                        <Button Grid.Column="2"
+                                                Text="Dodaj"
+                                                Command="{Binding AddProductCommand}" />
+                                    </Grid>
+
+                                </VerticalStackLayout>
+                            </toolkit:Expander.Content>
+                        </toolkit:Expander>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

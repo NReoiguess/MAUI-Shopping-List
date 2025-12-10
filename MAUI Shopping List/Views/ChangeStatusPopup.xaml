@@ -1,0 +1,24 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<toolkit:Popup xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+               xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+               xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+               xmlns:converters="clr-namespace:MAUI_Shopping_List.Converters"
+               x:Class="MAUI_Shopping_List.Views.ChangeStatusPopup">
+
+    <toolkit:Popup.Resources>
+        <ResourceDictionary>
+            <converters:EnumToDescriptionConverter x:Key="EnumToDescriptionConverter" />
+        </ResourceDictionary>
+    </toolkit:Popup.Resources>
+
+    <VerticalStackLayout Padding="20" Spacing="12">
+        <Label Text="Wybierz nowy status:" FontAttributes="Bold" />
+
+        <Picker Title="Status"
+                ItemsSource="{Binding Statuses}"
+                SelectedItem="{Binding SelectedStatus, Mode=TwoWay}"
+                ItemDisplayBinding="{Binding ., Converter={StaticResource EnumToDescriptionConverter}}" />
+
+        <Button Text="Zapisz" Command="{Binding SaveCommand}" />
+    </VerticalStackLayout>
+</toolkit:Popup>

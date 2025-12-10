@@ -1,0 +1,57 @@
+﻿<toolkit:Popup xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+               xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+               xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+               xmlns:converters="clr-namespace:MAUI_Shopping_List.Converters"
+               x:Class="MAUI_Shopping_List.Views.RecipeAddPopup"
+               BackgroundColor="Black">
+
+
+    <toolkit:Popup.Resources>
+        <converters:EnumToDescriptionConverter x:Key="EnumToDescriptionConverter" />
+    </toolkit:Popup.Resources>
+
+    <ScrollView>
+        <VerticalStackLayout Padding="20" Spacing="15">
+
+            <Label Text="Dodaj nowy przepis" FontAttributes="Bold" FontSize="22" TextColor="White"/>
+            <Entry Placeholder="Nazwa przepisu" Text="{Binding NewRecipeName}" TextColor="White"/>
+            <Editor Placeholder="Opis przepisu" Text="{Binding NewRecipeDescription}" TextColor="White"/>
+            <Label Text="Składniki:" FontAttributes="Bold" Margin="0,10,0,0" TextColor="White"/>
+           
+            <Picker ItemsSource="{Binding DefinedProducts}"
+                    ItemDisplayBinding="{Binding NameProduct}"
+                    SelectedItem="{Binding SelectedProduct}" />
+
+           
+            <HorizontalStackLayout Spacing="10">
+                <Entry Placeholder="Ilość"
+                       Text="{Binding IngredientQuantity}"
+                       Keyboard="Numeric"
+                       WidthRequest="80"
+                       TextColor="White"/>
+              
+                <Picker ItemsSource="{Binding Units}"
+                        SelectedItem="{Binding SelectedUnit}"
+                        ItemDisplayBinding="{Binding ., Converter={StaticResource EnumToDescriptionConverter}}"
+                        WidthRequest="120" />
+            </HorizontalStackLayout>
+            
+  <Button Text="Dodaj składnik" Command="{Binding AddIngredientCommand}" TextColor="Black"/>
+
+            <CollectionView ItemsSource="{Binding NewRecipeIngredients}">
+                <CollectionView.ItemTemplate>
+                    <DataTemplate>
+                        <HorizontalStackLayout Spacing="10">
+                            <Label Text="{Binding Name}" TextColor="White"/>
+                            <Label Text="{Binding Quantity}" TextColor="White"/>
+                            <Label Text="{Binding UnitOfMeasurements, Converter={StaticResource EnumToDescriptionConverter}}" TextColor="White"/>
+                        </HorizontalStackLayout>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+
+            <Button Text="Zapisz przepis" Command="{Binding SaveRecipeCommand}" TextColor="Black"/>
+
+        </VerticalStackLayout>
+    </ScrollView>
+</toolkit:Popup>

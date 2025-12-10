@@ -1,0 +1,159 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:MAUI_Shopping_List.ViewModels"
+             xmlns:converters="clr-namespace:MAUI_Shopping_List.Converters"
+             x:Class="MAUI_Shopping_List.Views.ShoppingListPage">
+
+    <ContentPage.Resources>
+        <ResourceDictionary>
+            <converters:EnumToDescriptionConverter x:Key="EnumToDescriptionConverter" />
+        </ResourceDictionary>
+    </ContentPage.Resources>
+
+    <ContentPage.BindingContext>
+        <vm:ShoppingListViewModel />
+    </ContentPage.BindingContext>
+
+    <ScrollView>
+        <VerticalStackLayout Padding="12" Spacing="16">
+
+          
+            <Frame BorderColor="LightGray" Padding="12" CornerRadius="8">
+                <Grid ColumnDefinitions="2*,2*,2*,2*,1*" ColumnSpacing="8">
+
+                    <Picker Grid.Column="0"
+                            Title="Produkt"
+                            ItemsSource="{Binding DefinedProducts}"
+                            ItemDisplayBinding="{Binding NameProduct}"
+                            SelectedItem="{Binding SelectedProduct}" />
+
+                    <Picker Grid.Column="1"
+                            Title="Sklep"
+                            ItemsSource="{Binding Shops}"
+                            SelectedItem="{Binding SelectedShop}"
+                            ItemDisplayBinding="{Binding ., Converter={StaticResource EnumToDescriptionConverter}}" />
+
+                    <HorizontalStackLayout Grid.Column="2" Spacing="4" VerticalOptions="Center">
+                        <Button Text="-" Command="{Binding DecreaseQuantityCommand}" />
+                        <Label Text="{Binding Quantity}" VerticalOptions="Center" HorizontalOptions="Center"/>
+                        <Button Text="+" Command="{Binding IncreaseQuantityCommand}" />
+                    </HorizontalStackLayout>
+
+                    <Picker Grid.Column="3"
+                            Title="Status"
+                            ItemsSource="{Binding Statuses}"
+                            SelectedItem="{Binding SelectedStatus}"
+                            ItemDisplayBinding="{Binding ., Converter={StaticResource EnumToDescriptionConverter}}" />
+
+                    <Button Grid.Column="4"
+                            Text="Dodaj"
+                            Command="{Binding AddItemCommand}" />
+                </Grid>
+            </Frame>
+
+            <Frame BorderColor="LightGray" Padding="12" CornerRadius="8">
+                <VerticalStackLayout Spacing="8">
+                    <Entry Placeholder="Filtruj po produkcie"
+                           Text="{Binding FilterProduct}" />
+                    <Picker Title="Filtruj po statusie"
+                            ItemsSource="{Binding FilterStatuses}"
+                            SelectedItem="{Binding FilterStatus}"
+                            ItemDisplayBinding="{Binding ., Converter={StaticResource EnumToDescriptionConverter}}" />
+
+                    <Picker Title="Filtruj po sklepie"
+                            ItemsSource="{Binding FilterShops}"
+                            SelectedItem="{Binding FilterShop}"
+                            ItemDisplayBinding="{Binding ., Converter={StaticResource EnumToDescriptionConverter}}" />
+                    <Picker Title="Filtruj po pochodzeniu"
+                            ItemsSource="{Binding FilterOrigins}"
+                            SelectedItem="{Binding FilterOrigin}"
+                            ItemDisplayBinding="{Binding ., Converter={StaticResource EnumToDescriptionConverter}}" />
+                    <Picker Title="Sortowanie"
+                            ItemsSource="{Binding SortModes}"
+                            SelectedItem="{Binding SelectedSortMode}"
+                            ItemDisplayBinding="{Binding ., Converter={StaticResource EnumToDescriptionConverter}}" />
+
+                </VerticalStackLayout>
+            </Frame>
+
+            <Frame BorderColor="LightGray" Padding="12" CornerRadius="8">
+                <HorizontalStackLayout Spacing="12" HorizontalOptions="Center">
+                    <Button Text="Eksportuj"
+                            Command="{Binding ExportCommand}" />
+                    <Button Text="Importuj"
+                            Command="{Binding ImportCommand}" />
+                </HorizontalStackLayout>
+            </Frame>
+            <CollectionView ItemsSource="{Binding VisibleShoppingList}">
+                <CollectionView.ItemTemplate>
+                    <DataTemplate>
+                        <Frame BorderColor="LightGray" Padding="8" Margin="4" CornerRadius="6">
+                            <Frame.Triggers>
+                                <DataTrigger TargetType="Frame" Binding="{Binding ItemStatus}" Value="MustBuy">
+                                    <Setter Property="BackgroundColor" Value="LightPink" />
+                                </DataTrigger>
+                                <DataTrigger TargetType="Frame" Binding="{Binding ItemStatus}" Value="OptionallyBuy">
+                                    <Setter Property="BackgroundColor" Value="LightYellow" />
+                                </DataTrigger>
+                                <DataTrigger TargetType="Frame" Binding="{Binding ItemStatus}" Value="Bought">
+                                    <Setter Property="BackgroundColor" Value="LightGreen" />
+                                </DataTrigger>
+                            </Frame.Triggers>
+
+                            <Grid ColumnDefinitions="3*,1*,2*,2*,2*,1*,2*,1*" ColumnSpacing="8">
+                                <Label Grid.Column="0"
+                                       Text="{Binding NameProduct}"
+                                       VerticalOptions="Center" 
+                                       TextColor="Black" />
+                                <StackLayout Grid.Column="1" Orientation="Horizontal" HorizontalOptions="Center" VerticalOptions="Center">
+                                    <Label Text="{Binding Quantity}"  TextColor="Black" />
+                                    <Label Text="{Binding UnitOfMeasurements, Converter={StaticResource EnumToDescriptionConverter}}" Margin="4,0,0,0"  TextColor="Black"/>
+                                </StackLayout>
+
+                                
+                                <Label Grid.Column="2"
+                                       Text="{Binding ShopName, Converter={StaticResource EnumToDescriptionConverter}}"
+                                       VerticalOptions="Center" 
+                                       TextColor="Black"/>
+                                <Button Grid.Column="3"
+                                 Text="Zmień sklep"
+                                 Command="{Binding Source={RelativeSource AncestorType={x:Type vm:ShoppingListViewModel}}, Path=ChangeShopCommand}"
+                                 CommandParameter="{Binding .}"  TextColor="Black"/>
+
+
+                               
+                                <Label Grid.Column="4"
+                                       Text="{Binding ItemStatus, Converter={StaticResource EnumToDescriptionConverter}}"
+                                       VerticalOptions="Center"
+                                       FontAttributes="Italic"
+                                       TextColor="DimGray" />
+
+                               
+                                <Label Grid.Column="5"
+                                       Text="{Binding Origin, Converter={StaticResource EnumToDescriptionConverter}}"
+                                       VerticalOptions="Center"
+                                       FontAttributes="Bold"
+                                       TextColor="DarkBlue" />
+
+                              
+                                <Button Grid.Column="6"
+                                        Text="Zmień status"
+                                        Command="{Binding Source={RelativeSource AncestorType={x:Type vm:ShoppingListViewModel}}, Path=ChangeStatusCommand}"
+                                        CommandParameter="{Binding .}"   TextColor="Black"/>
+
+                               
+                                <Button Grid.Column="7"
+                                        Text="Usuń"
+                                        Command="{Binding Source={RelativeSource AncestorType={x:Type vm:ShoppingListViewModel}}, Path=RemoveItemCommand}"
+                                        CommandParameter="{Binding .}" 
+                                        TextColor="Black" />
+                            </Grid>
+                        </Frame>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>
